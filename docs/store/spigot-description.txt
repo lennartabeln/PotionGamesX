@@ -30,7 +30,7 @@ PotionGamesX is a complete rework of the original PotionGames. Players loot ches
 [SIZE=5][B][COLOR=#FFAA00]Requirements[/COLOR][/B][/SIZE]
 [LIST]
 [*][B]Java 25+[/B]
-[*][B]Paper 26.3+[/B]
+[*][B]Paper 26.4.1+[/B]
 [*]Multiverse-Core (soft dependency)
 [*]Vault (optional, for economy rewards)
 [/LIST]
@@ -77,7 +77,7 @@ PotionGamesX is a complete rework of the original PotionGames. Players loot ches
 [*][FONT=Courier New]/pg build[/FONT] - toggle build mode
 [*][FONT=Courier New]/pg kick <player>[/FONT] - remove a player from a lobby
 [*][FONT=Courier New]/pg reload[/FONT] - reload every config file
-[*][FONT=Courier New]/pg version[/FONT] - version and update check
+[*][FONT=Courier New]/pg version [download][/FONT] - version, update check and direct download into [FONT=Courier New]plugins/update[/FONT]
 [*][FONT=Courier New]/pg gameserver[/FONT] - toggle game / hub mode
 [*][FONT=Courier New]/pg database[/FONT] - switch between MySQL and SQLite
 [/LIST]
@@ -100,7 +100,7 @@ Everything except the setup commands also runs from the server console.
 [*][B]End portal frame[/B] - normal loot chest: food, armour, weapons, coins and glass bottles
 [*][B]Target[/B] - flame bow and arrows
 [*][B]Netherite block[/B] - netherite ingots (smithing table upgrades diamond gear)
-[*][B]Composter[/B] - potion shop, paid with coins and one glass bottle
+[*][B]Composter[/B] - potion shop, paid with coins and one glass bottle ([FONT=Courier New]activePotions[/FONT] limits how many entries are active)
 [/LIST]
 Every chest type and every loot pool is defined in [FONT=Courier New]chests.yml[/FONT], custom chests with fixed content included.
 
@@ -116,7 +116,7 @@ Some items carry game logic and are recognised by their material, wherever the p
 [*][B]Flint and steel, bow, arrows, fishing rod, shield[/B] - normal vanilla behaviour
 [*][B]Milk bucket, stews[/B] - clear effects / restore hunger
 [/LIST]
-Put any of them into a loot pool in [FONT=Courier New]chests.yml[/FONT] ([FONT=Courier New]MATERIAL:AMOUNT[/FONT]), into a custom chest or into [FONT=Courier New]shop.yml[/FONT] - no plugin change needed.
+Put any of them into a loot pool in [FONT=Courier New]chests.yml[/FONT] ([FONT=Courier New]MATERIAL:AMOUNT[/FONT]), into a custom chest or into [FONT=Courier New]shop.yml[/FONT] - no plugin change needed. The legacy display names ("Player-Finder", "Extremely explosive TNT") and the almost used-up flint and steel are applied automatically when the item is seeded from [FONT=Courier New]chests.yml[/FONT].
 
 [SIZE=5][B][COLOR=#FFAA00]Signs and stats wall[/COLOR][/B][/SIZE]
 [LIST]
@@ -137,8 +137,6 @@ Put any of them into a loot pool in [FONT=Courier New]chests.yml[/FONT] ([FONT=C
 Per-lobby defaults ([FONT=Courier New]pg.defaults.*[/FONT], overridable per lobby): [FONT=Courier New]countdown[/FONT] (seconds), [FONT=Courier New]roundTime[/FONT] (minutes, values above 300 are read as seconds), [FONT=Courier New]startDelay[/FONT], [FONT=Courier New]maxPlayers[/FONT] / [FONT=Courier New]minPlayers[/FONT] / [FONT=Courier New]teamSize[/FONT] and the switches [FONT=Courier New]activateTeams[/FONT], [FONT=Courier New]activateKits[/FONT], [FONT=Courier New]activateShop[/FONT], [FONT=Courier New]activateAirdrops[/FONT].
 
 Important switches in [FONT=Courier New]config.yml[/FONT]:
-Every command uses the permission listed in [FONT=Courier New]/pg help[/FONT]; creating a join sign by hand (first line [FONT=Courier New]PG[/FONT] or [FONT=Courier New]PotionGamesX[/FONT]) additionally needs [FONT=Courier New]pg.sign[/FONT], and [FONT=Courier New]pg.admin[/FONT] grants all administrative nodes at once.
-
 [LIST]
 [*][FONT=Courier New]gameServer[/FONT] - dedicated game server: players join automatically, [FONT=Courier New]bungeeServer[/FONT] is the hub target
 [*][FONT=Courier New]autoJoinOnConnect[/FONT] - auto-join the first open lobby on connect; the plugin then also owns the server-list MOTD and slot count
@@ -151,12 +149,27 @@ Every command uses the permission listed in [FONT=Courier New]/pg help[/FONT]; c
 [*][FONT=Courier New]broadcastCountdown[/FONT] - server-wide message when a countdown starts
 [*][FONT=Courier New]changeGamerules[/FONT] - freeze time, weather, fire spread and mob spawning during rounds
 [*][FONT=Courier New]lobbyChatInGlobalChat[/FONT] - players outside lobbies see lobby chat
+[*][FONT=Courier New]rewards.enabled[/FONT] / [FONT=Courier New].kill[/FONT] / [FONT=Courier New].win[/FONT] - pay kill and win rewards through Vault
 [*][FONT=Courier New]activeKits[/FONT] / [FONT=Courier New]activePotions[/FONT] - how many entries of kits.yml and shop.yml are in use
+[*][FONT=Courier New]autoUpdate[/FONT] - download a newer release into [FONT=Courier New]plugins/update[/FONT] on start (installed on the next restart)
 [/LIST]
+Every command uses the permission listed in [FONT=Courier New]/pg help[/FONT]; creating a join sign by hand (first line [FONT=Courier New]PG[/FONT] or [FONT=Courier New]PotionGamesX[/FONT]) additionally needs [FONT=Courier New]pg.sign[/FONT], and [FONT=Courier New]pg.admin[/FONT] grants all administrative nodes at once. [FONT=Courier New]pg.update[/FONT] is still accepted as the legacy node for [FONT=Courier New]/pg version[/FONT] and the join update notice.
+
+With [FONT=Courier New]singleLobby: true[/FONT] the setup commands also accept their legacy short form without a lobby number ([FONT=Courier New]/pg addarena <arena>[/FONT], [FONT=Courier New]/pg addspawn <arena>[/FONT], [FONT=Courier New]/pg sign[/FONT]) and always target lobby 1.
+
 Every key is documented inside the files: what the toggle does, which values are allowed and how to add an entry. Settings are resolved as [FONT=Courier New]pg.lobbies.<id>.settings.*[/FONT] first, then [FONT=Courier New]pg.defaults.*[/FONT], then the built-in default - so you configure the defaults once and every new lobby inherits them.
 
+[SIZE=5][B][COLOR=#FFAA00]Updates[/COLOR][/B][/SIZE]
+The built-in update check asks the GitHub releases of the project for a newer build and shows a direct download link.
+[LIST]
+[*][FONT=Courier New]/pg version[/FONT] - shows the version, the check result and a clickable link to the release
+[*][FONT=Courier New]/pg version download[/FONT] - downloads the release into [FONT=Courier New]plugins/update[/FONT]
+[*][FONT=Courier New]autoUpdate: true[/FONT] - downloads a newer release automatically on start
+[/LIST]
+The jar is never replaced while the server runs: the download is written under the same file name as the loaded plugin jar into [FONT=Courier New]plugins/update[/FONT], which Paper installs on the next start. Every download is verified against the SHA-256 digest GitHub reports for the release asset.
+
 [SIZE=5][B][COLOR=#FFAA00]Upgrading from PotionGames 7.x[/COLOR][/B][/SIZE]
-Copy your old [FONT=Courier New]arenadata.yml[/FONT] and [FONT=Courier New]config.yml[/FONT] into [FONT=Courier New]plugins/PotionGamesX/[/FONT] and start the server. Lobbies, arenas, spawns and settings are migrated automatically, nothing that already exists is overwritten. Delete [FONT=Courier New]arenadata.yml[/FONT] afterwards so deleted arenas do not come back.
+Copy your old [FONT=Courier New]arenadata.yml[/FONT] and [FONT=Courier New]config.yml[/FONT] into [FONT=Courier New]plugins/PotionGamesX/[/FONT] and start the server. Lobbies, arenas, spawns and settings are migrated automatically, nothing that already exists is overwritten. A legacy single-lobby setup ([FONT=Courier New]pg.Lobby.coords[/FONT] / [FONT=Courier New]pg.Lobby.sign[/FONT] in [FONT=Courier New]config.yml[/FONT]) becomes lobby 1, and [FONT=Courier New]pg.lobbySystem: false[/FONT] turns on [FONT=Courier New]singleLobby[/FONT]. Delete [FONT=Courier New]arenadata.yml[/FONT] afterwards so deleted arenas do not come back.
 
 [CENTER][COLOR=#555555]----------------------------------------------------------------------[/COLOR][/CENTER]
 
@@ -166,7 +179,5 @@ Copy your old [FONT=Courier New]arenadata.yml[/FONT] and [FONT=Courier New]confi
 [*][URL=https://github.com/lennartabeln/PotionGamesX/releases]Releases and changelog[/URL]
 [*][URL=https://github.com/lennartabeln/PotionGamesX/issues]Report bugs and request features[/URL]
 [/LIST]
-
-The built-in update check follows the installed channel: a development build also reports the next stable release, a stable build only reports newer stable releases.
 
 Licensed under the MIT License.
