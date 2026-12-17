@@ -1,7 +1,10 @@
 name: Pull Request Labeler
 
+# Runs on pull_request, not pull_request_target: GitHub's default event policy
+# blocks pull_request_target on public repositories, and the labeler never needs
+# the target's privileged token (it only reads the changed file paths).
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 jobs:
