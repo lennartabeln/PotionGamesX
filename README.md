@@ -32,7 +32,7 @@ PotionGamesX is a minigames plugin that works like SurvivalGames but with potion
 ## Requirements
 
 - **Java 25+**
-- **Paper 26.3+**
+- **Paper 26.4.1+**
 - **Multiverse-Core** (soft dependency)
 - **Vault** (optional, for economy rewards)
 

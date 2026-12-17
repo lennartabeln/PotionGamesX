@@ -21,7 +21,7 @@ name: PotionGamesX
 author: Tw0Far
 main: com.tw0far.potiongames.PotionGamesX
 version: ${project.version}
-api-version: 26.3
+api-version: 26.4.1
 softdepend:
   - Multiverse-Core
   - Vault

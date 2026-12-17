@@ -2,7 +2,7 @@
 
 ## Overview
 
-PotionGamesX is a Minecraft **Paper 26.3+** (Java 25+) minigames plugin similar to SurvivalGames, but with potions, loot chests, a potion shop, teams and a deathmatch phase. It supports multiple lobbies with arena voting and persists player statistics via SQLite or MySQL.
+PotionGamesX is a Minecraft **Paper 26.4.1+** (Java 25+) minigames plugin similar to SurvivalGames, but with potions, loot chests, a potion shop, teams and a deathmatch phase. It supports multiple lobbies with arena voting and persists player statistics via SQLite or MySQL.
 
 ## Build & Test
 

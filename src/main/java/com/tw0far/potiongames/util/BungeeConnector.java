@@ -14,7 +14,7 @@ import java.util.logging.Level;
  * Moves a player to another server through the BungeeCord plugin messaging channel.
  *
  * <p>Plugin messages are only forwarded when the server runs in proxy mode
- * ({@code spigot.yml -> settings.bungeecord: true}) and a proxy is actually connected.
+ * (BungeeCord or Velocity enabled) and a proxy is actually connected.
  * On a standalone server the message is accepted and silently dropped, which looks like
  * "/pg leave does nothing" - so this helper checks the requirement first and, when it is
  * not met, disconnects the player with the hub message instead of leaving them on the
@@ -31,18 +31,17 @@ public final class BungeeConnector {
     /**
      * True when a proxy can receive "Connect" messages from this server.
      *
-     * <p>{@code Server#spigot()} is deprecated for removal but is still the only public way to
-     * read {@code settings.bungeecord}, so the deprecation is suppressed here instead of
-     * adding a reflection hack.</p>
+     * <p>{@code Server#getServerConfig().isProxyEnabled()} is true when the server runs behind
+     * Velocity or BungeeCord (the old {@code Server.Spigot#getConfig()} way of reading
+     * {@code spigot.yml} was removed in Paper 26.4.1). The channel has to be registered as
+     * well, otherwise the message is accepted and dropped.</p>
      */
-    @SuppressWarnings({"deprecation", "removal"})
     public static boolean available(PotionGamesX plugin) {
         if (plugin == null) {
             return false;
         }
         try {
-            boolean proxyMode = Bukkit.getServer().spigot().getConfig()
-                .getBoolean("settings.bungeecord", false);
+            boolean proxyMode = Bukkit.getServer().getServerConfig().isProxyEnabled();
             boolean registered = Bukkit.getServer().getMessenger()
                 .isOutgoingChannelRegistered(plugin, CHANNEL);
             return proxyMode && registered;
@@ -74,8 +73,8 @@ public final class BungeeConnector {
             }
         } else if (!warned) {
             warned = true;
-            plugin.getLogger().warning("[PotionGamesX] pg.gameServer is true but BungeeCord mode is off "
-                + "(spigot.yml -> settings.bungeecord). Players cannot be moved to '" + server
+            plugin.getLogger().warning("[PotionGamesX] pg.gameServer is true but proxy mode is off "
+                + "(BungeeCord/Velocity is not enabled). Players cannot be moved to '" + server
                 + "', they are disconnected with the hub message instead.");
         }
         player.kick(Messages.LobbyConnecting(server));
