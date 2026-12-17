@@ -220,6 +220,9 @@ Publishing the plugin: [docs/store](docs/store/README.md) holds the ready-to-pas
 
 Development builds are published as pre-releases (`1.0.0-dev.N`) with the changelog section of the commit; full releases use the `[version]` section of `CHANGELOG.md`. The built-in update check follows the channel of the installed build: a `dev` build also sees the next stable release, a stable build only sees newer stable releases.
 
+### v1.0.1
+Maintenance release: updated to **Paper API 26.4.1** (`api-version: 26.4.1`). `Server.Spigot#getConfig()` was removed in 26.4.1, so the BungeeCord proxy check now uses `Server#getServerConfig().isProxyEnabled()`. Requires Paper 26.4.1+.
+
 ### v1.0 — PotionGamesX (Rework)
 Complete rework of the original PotionGames, released as **1.0.0**.
 * Full class-based OOP refactor with manager delegation
