@@ -61,6 +61,9 @@ public interface IConfigurationManager extends IManager {
     /** Single-lobby compatibility mode: setup commands may omit the lobby number. */
     boolean isSingleLobby();
 
+    /** Download available updates into plugins/update automatically (installed on next restart). */
+    boolean isAutoUpdate();
+
     void setGameServer(boolean gameServer);
 
     String getHost();

@@ -183,6 +183,20 @@ pg:
     win: 100
 
   # ─────────────────────────────────────────────────────────────────────────
+  # UPDATES
+  # On start (and on /pg version) the plugin asks the GitHub releases of the
+  # project for a newer build. The check follows the channel of the installed
+  # build: a dev build also sees the next stable release, a stable build only
+  # sees newer stable releases. The notice contains the direct download link.
+  # ─────────────────────────────────────────────────────────────────────────
+
+  # true  = a newer release is downloaded into plugins/update automatically;
+  #         Paper replaces the plugin jar with it on the next server restart
+  # false = only the notice with the direct download link is shown
+  # /pg version download always downloads on demand, independent of this flag.
+  autoUpdate: false
+
+  # ─────────────────────────────────────────────────────────────────────────
   # CONTENT LIMITS
   # Both values are plain counts, not percentages:
   #   1  = only the first entry of the file

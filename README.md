@@ -202,6 +202,16 @@ Notable global toggles (`config.yml`):
 | `pg.rewards.enabled` / `.kill` / `.win` | Pay kill and win rewards through Vault (money per kill / per won round) |
 | `pg.activeKits` | Number of selectable kits (`kits.yml`) |
 | `pg.activePotions` | Shop entries shown and buyable, counted from `shop.yml` (`1` = first entry only, `20` = all twenty, `0` = none) |
+| `pg.autoUpdate` | Download a newer release into `plugins/update` automatically on start (installed by Paper on the next restart) |
+
+### Updates
+
+The built-in update check asks the GitHub releases of the project for a newer build and follows the channel of the installed build: a dev build also sees the next stable release, a stable build only sees newer stable releases. The notice contains a clickable direct download link.
+
+- `/pg version` shows the version, the check result and the download link (`pg.version`).
+- `/pg version download` downloads the release into `plugins/update`.
+- `pg.autoUpdate: true` does the same automatically on start.
+- The jar cannot be replaced while the server is running: the download is written under the **same file name as the loaded plugin jar** into `plugins/update`, which Paper (like every Bukkit server) installs on the next start. The file is verified against the SHA-256 digest GitHub reports for the release asset before anything is written.
 
 ## Development
 

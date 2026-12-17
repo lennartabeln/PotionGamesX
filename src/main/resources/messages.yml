@@ -194,7 +194,7 @@ en_US:
       stats: "/pg stats [player] - Show player statistics"
       status: "/pg status - Show server status and active lobbies"
       top: "/pg top [kills|deaths|wins|kd] - Show the leaderboard"
-      version: "/pg version - Show the running version and check for updates"
+      version: "/pg version [download] - Show the running version and check for updates"
     kick:
       not_in_lobby: "%s is not in a lobby!"
       success: "%s has been kicked from lobby %s!"
@@ -368,6 +368,12 @@ en_US:
       available: "A new version is available: %s -> %s"
       checker_error: "Could not check for updates."
       not_available: "You are running the latest version."
+      download_link: "Download: %s"
+      download_hint: "Run /pg version download to download it into plugins/update."
+      downloaded: "Update %s downloaded to plugins/update - restart the server to apply it."
+      download_failed: "Could not download the update: %s"
+      checksum_mismatch: "The downloaded update did not match the expected checksum and was discarded."
+      no_download: "this release has no downloadable jar"
     vote:
       label: "Votes"
       you_voted_for: "You have voted for"
@@ -512,7 +518,7 @@ de_DE:
       stats: "/pg stats [spieler] - Statistiken anzeigen"
       status: "/pg status - Serverstatus und aktive Lobbys anzeigen"
       top: "/pg top [kills|deaths|wins|kd] - Rangliste anzeigen"
-      version: "/pg version - Laufende Version und Updates anzeigen"
+      version: "/pg version [download] - Laufende Version und Updates anzeigen"
     kick:
       not_in_lobby: "%s ist in keiner Lobby!"
       success: "%s wurde aus Lobby %s gekickt!"
@@ -686,6 +692,12 @@ de_DE:
       available: "Neue Version verfügbar: %s -> %s"
       checker_error: "Update-Prüfung fehlgeschlagen."
       not_available: "Du verwendest bereits die neueste Version."
+      download_link: "Download: %s"
+      download_hint: "Nutze /pg version download, um es nach plugins/update herunterzuladen."
+      downloaded: "Update %s nach plugins/update heruntergeladen - starte den Server neu, um es anzuwenden."
+      download_failed: "Update konnte nicht heruntergeladen werden: %s"
+      checksum_mismatch: "Das heruntergeladene Update passte nicht zur erwarteten Prüfsumme und wurde verworfen."
+      no_download: "für dieses Release gibt es keine herunterladbare JAR"
     vote:
       label: "Stimmen"
       you_voted_for: "Du hast gestimmt für"

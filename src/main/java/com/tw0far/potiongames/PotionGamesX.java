@@ -24,6 +24,7 @@ import com.tw0far.potiongames.models.Messages;
 import com.tw0far.potiongames.util.BungeeConnector;
 import com.tw0far.potiongames.util.PluginVersion;
 import com.tw0far.potiongames.util.UpdateChecker;
+import com.tw0far.potiongames.util.UpdateInstaller;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -152,16 +153,32 @@ public class PotionGamesX extends JavaPlugin {
         } else {
             getComponentLogger().info(Messages.PluginStartedText());
         }
-        new UpdateChecker(this).getVersion(version -> {
-            if (version == null) {
+        UpdateChecker updateChecker = new UpdateChecker(this);
+        updateChecker.getRelease(release -> {
+            if (release == null) {
                 getComponentLogger().info(Messages.UpdateCheckerErrorText());
                 return;
             }
             String current = getPluginMeta().getVersion();
-            if (PluginVersion.isNewer(version, current)) {
-                getComponentLogger().info(Messages.UpdateAvailableText(current, version));
-            } else {
+            if (!PluginVersion.isNewer(release.tag(), current)) {
                 getComponentLogger().info(Messages.UpdateNotAvailableText(current));
+                return;
+            }
+            getComponentLogger().info(Messages.UpdateAvailableText(current, release.tag()));
+            if (release.downloadUrl() != null) {
+                getComponentLogger().info(Messages.UpdateLinkText(release.downloadUrl()));
+            }
+            if (configManager.isAutoUpdate() && release.downloadUrl() != null) {
+                updateChecker.download(release, result -> {
+                    if (result.ok()) {
+                        getComponentLogger().info(Messages.UpdateDownloadedText(release.tag()));
+                    } else if (result.status() == UpdateInstaller.Status.CHECKSUM_MISMATCH) {
+                        getComponentLogger().info(Messages.UpdateChecksumMismatchText());
+                    } else {
+                        getComponentLogger().info(Messages.UpdateDownloadFailedText(
+                            result.detail() == null ? result.status().name() : result.detail()));
+                    }
+                });
             }
         });
         refreshEconomy();

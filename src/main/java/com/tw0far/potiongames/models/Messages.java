@@ -2,6 +2,8 @@ package com.tw0far.potiongames.models;
 
 import com.tw0far.potiongames.PotionGamesX;
 import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.event.ClickEvent;
+import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.Configuration;
@@ -173,6 +175,12 @@ public class Messages {
         addDefault(lang, "update.available", "There is a new update available. %s -> %s");
         addDefault(lang, "update.checker_error", "Update-Checker-Error");
         addDefault(lang, "update.not_available", "There is not a new update available.");
+        addDefault(lang, "update.download_link", "Download: %s");
+        addDefault(lang, "update.download_hint", "Run /pg version download to download it into plugins/update.");
+        addDefault(lang, "update.downloaded", "Update %s downloaded to plugins/update - restart the server to apply it.");
+        addDefault(lang, "update.download_failed", "Could not download the update: %s");
+        addDefault(lang, "update.checksum_mismatch", "The downloaded update did not match the expected checksum and was discarded.");
+        addDefault(lang, "update.no_download", "this release has no downloadable jar");
         addDefault(lang, "vote.label", "Votes");
         addDefault(lang, "map.label", "Map");
         addDefault(lang, "bucket.water_not_allowed", "Water buckets are not allowed during games!");
@@ -935,6 +943,51 @@ public class Messages {
     public static Component UpdateAvailableText(String currentVersion, String newVersion) {
         return Component.text(String.format(get("update.available", "A new version is available: %s -> %s"),
             currentVersion, newVersion)).color(NamedTextColor.GREEN);
+    }
+
+    /** Clickable download link for the update notice. */
+    public static Component UpdateLink(String url) {
+        String label = String.format(get("update.download_link", "Download: %s"), url);
+        return prefix(Component.text(label).color(NamedTextColor.AQUA)
+            .clickEvent(ClickEvent.openUrl(url))
+            .hoverEvent(HoverEvent.showText(Component.text(url))));
+    }
+
+    /** Plain download link for the console (no click event there). */
+    public static Component UpdateLinkText(String url) {
+        return Component.text(String.format(get("update.download_link", "Download: %s"), url)).color(NamedTextColor.AQUA);
+    }
+
+    public static String UpdateNoDownloadText() {
+        return get("update.no_download", "this release has no downloadable jar");
+    }
+
+    public static Component UpdateDownloadHint() {
+        return prefix(Component.text(get("update.download_hint", "Run /pg version download to download it into plugins/update.")).color(NamedTextColor.GRAY));
+    }
+
+    public static Component UpdateDownloaded(String version) {
+        return prefix(Component.text(String.format(get("update.downloaded", "Update %s downloaded to plugins/update - restart the server to apply it."), version)).color(NamedTextColor.GREEN));
+    }
+
+    public static Component UpdateDownloadedText(String version) {
+        return Component.text(String.format(get("update.downloaded", "Update %s downloaded to plugins/update - restart the server to apply it."), version)).color(NamedTextColor.GREEN);
+    }
+
+    public static Component UpdateDownloadFailed(String reason) {
+        return prefix(Component.text(String.format(get("update.download_failed", "Could not download the update: %s"), reason)).color(NamedTextColor.RED));
+    }
+
+    public static Component UpdateDownloadFailedText(String reason) {
+        return Component.text(String.format(get("update.download_failed", "Could not download the update: %s"), reason)).color(NamedTextColor.RED);
+    }
+
+    public static Component UpdateChecksumMismatch() {
+        return prefix(Component.text(get("update.checksum_mismatch", "The downloaded update did not match the expected checksum and was discarded.")).color(NamedTextColor.RED));
+    }
+
+    public static Component UpdateChecksumMismatchText() {
+        return Component.text(get("update.checksum_mismatch", "The downloaded update did not match the expected checksum and was discarded.")).color(NamedTextColor.RED);
     }
 
     public static Component UpdateCheckerError() {

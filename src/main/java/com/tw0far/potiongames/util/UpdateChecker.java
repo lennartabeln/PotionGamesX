@@ -31,6 +31,18 @@ public record UpdateChecker(JavaPlugin plugin, String repository) {
 
     private static final String TAG_KEY = "\"tag_name\"";
     private static final String DRAFT_KEY = "\"draft\"";
+    private static final String ASSET_URL_KEY = "\"browser_download_url\"";
+    private static final String ASSET_DIGEST_KEY = "\"digest\"";
+
+    /**
+     * One published release with the jar asset the updater can download.
+     *
+     * @param tag         release tag, e.g. {@code 1.0.2} or {@code 1.0.2-dev.1}
+     * @param downloadUrl direct asset URL ({@code null} when the release has no jar asset)
+     * @param sha256      lowercase hex SHA-256 of the asset ({@code null} when GitHub did not report one)
+     */
+    public record Release(String tag, String downloadUrl, String sha256) {
+    }
 
     public UpdateChecker(JavaPlugin plugin) {
         this(plugin, DEFAULT_REPOSITORY);
@@ -41,12 +53,21 @@ public record UpdateChecker(JavaPlugin plugin, String repository) {
      * with the newest version on success, or with null when the lookup fails.
      */
     public void getVersion(final Consumer<String> consumer) {
+        getRelease(release -> consumer.accept(release == null ? null : release.tag()));
+    }
+
+    /**
+     * Fetches the newest release (tag, asset URL, SHA-256) asynchronously. The
+     * consumer is always invoked: with the newest release on success, or with
+     * null when the lookup fails.
+     */
+    public void getRelease(final Consumer<Release> consumer) {
         String url = "https://api.github.com/repos/" + repository + "/releases?per_page=50";
         Bukkit.getAsyncScheduler().runNow(plugin, scheduledTask -> {
             try {
                 HttpURLConnection connection = (HttpURLConnection) new URI(url).toURL().openConnection();
                 connection.setRequestProperty("Accept", "application/vnd.github+json");
-                connection.setRequestProperty("User-Agent", "PotionGamesX-UpdateChecker");
+                connection.setRequestProperty("User-Agent", UpdateInstaller.USER_AGENT);
                 connection.setConnectTimeout(5000);
                 connection.setReadTimeout(5000);
                 if (connection.getResponseCode() != HttpURLConnection.HTTP_OK) {
@@ -63,12 +84,29 @@ public record UpdateChecker(JavaPlugin plugin, String repository) {
                 // watches stable releases and is never pointed at a dev build.
                 boolean includePreReleases = PluginVersion.isPreRelease(
                     plugin.getPluginMeta().getVersion());
-                consumer.accept(newestTagIn(body, includePreReleases));
+                consumer.accept(newestReleaseIn(body, includePreReleases));
             } catch (IOException | URISyntaxException e) {
                 plugin.getLogger().log(Level.INFO, "Cannot look for updates: " + e.getMessage());
                 consumer.accept(null);
             }
         });
+    }
+
+    /**
+     * Downloads {@code release} into {@code plugins/update} on the async scheduler
+     * and hands the result to the consumer. The server installs the file on the
+     * next restart.
+     */
+    public void download(Release release, final Consumer<UpdateInstaller.Result> consumer) {
+        if (release == null) {
+            consumer.accept(new UpdateInstaller.Result(UpdateInstaller.Status.DOWNLOAD_FAILED, null, "no release"));
+            return;
+        }
+        Bukkit.getAsyncScheduler().runNow(plugin, scheduledTask -> consumer.accept(UpdateInstaller.download(
+            release.downloadUrl(),
+            release.sha256(),
+            UpdateInstaller.updateFolder(plugin),
+            UpdateInstaller.currentJarName(plugin))));
     }
 
     /**
@@ -80,6 +118,88 @@ public record UpdateChecker(JavaPlugin plugin, String repository) {
      */
     static String newestTagIn(String body) {
         return newestTagIn(body, true);
+    }
+
+    /** Newest release (including pre-releases) with its asset URL and digest. */
+    static Release newestReleaseIn(String body) {
+        return newestReleaseIn(body, true);
+    }
+
+    /**
+     * Newest release with its asset URL and SHA-256 digest.
+     *
+     * @param includePreReleases false to ignore {@code -dev.N} style tags, which is what a
+     *                           stable install must do
+     */
+    static Release newestReleaseIn(String body, boolean includePreReleases) {
+        String tag = null;
+        int start = -1;
+        int limit = -1;
+        int cursor = 0;
+        while (cursor < body.length()) {
+            int tagKey = body.indexOf(TAG_KEY, cursor);
+            if (tagKey < 0) {
+                break;
+            }
+            int nextTagKey = body.indexOf(TAG_KEY, tagKey + TAG_KEY.length());
+            int blockLimit = nextTagKey < 0 ? body.length() : nextTagKey;
+            String candidate = quotedValueAfter(body, tagKey + TAG_KEY.length(), blockLimit);
+            if (candidate != null && !isDraft(body, tagKey, blockLimit)
+                && (includePreReleases || !PluginVersion.isPreRelease(candidate))
+                && (tag == null || PluginVersion.isNewer(candidate, tag))) {
+                tag = candidate;
+                start = tagKey;
+                limit = blockLimit;
+            }
+            cursor = blockLimit;
+        }
+        if (tag == null) {
+            return null;
+        }
+        return releaseAsset(body, tag, start, limit);
+    }
+
+    /**
+     * Finds the jar asset of a release: the asset named {@code PotionGamesX-<tag>.jar}
+     * (that is what the release workflow uploads) and its direct URL plus digest.
+     */
+    private static Release releaseAsset(String body, String tag, int start, int limit) {
+        String assetName = "PotionGamesX-" + tag + ".jar";
+        int asset = body.indexOf("\"name\": \"" + assetName + "\"", start);
+        if (asset < 0) {
+            // GitHub can include spaces after the colon.
+            asset = body.indexOf("\"" + assetName + "\"", start);
+        }
+        if (asset < 0 || asset >= limit) {
+            return new Release(tag, null, null);
+        }
+        String url = stringValueAfterKey(body, ASSET_URL_KEY, asset, limit);
+        String digest = stringValueAfterKey(body, ASSET_DIGEST_KEY, asset, limit);
+        return new Release(tag, url, UpdateInstaller.normalizeSha256(digest));
+    }
+
+    /** Reads the string literal that follows a JSON key, ignoring {@code null} values. */
+    private static String stringValueAfterKey(String body, String key, int from, int limit) {
+        int keyIndex = body.indexOf(key, from);
+        if (keyIndex < 0 || keyIndex >= limit) {
+            return null;
+        }
+        int colon = body.indexOf(':', keyIndex + key.length());
+        if (colon < 0 || colon >= limit) {
+            return null;
+        }
+        int i = colon + 1;
+        while (i < limit && Character.isWhitespace(body.charAt(i))) {
+            i++;
+        }
+        if (i >= limit || body.charAt(i) != '"') {
+            return null;
+        }
+        int close = body.indexOf('"', i + 1);
+        if (close < 0 || close > limit) {
+            return null;
+        }
+        return body.substring(i + 1, close).trim();
     }
 
     /**
