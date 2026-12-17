@@ -21,7 +21,7 @@ If applicable, add screenshots or console output.
 
 **Environment (please complete):**
 - Server software: [e.g. Paper 26.4.1, Purpur 26.4.1]
-- Plugin version: [e.g. PotionGamesX 1.0.0-dev.9]
+- Plugin version: [e.g. PotionGamesX 1.0.2]
 - Java version: [e.g. JDK 25]
 
 **Additional context**
