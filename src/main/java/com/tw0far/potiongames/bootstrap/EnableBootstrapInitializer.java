@@ -45,7 +45,7 @@ public final class EnableBootstrapInitializer {
         if (leavesTheServer && !com.tw0far.potiongames.util.BungeeConnector.available(plugin)) {
             String hub = plugin.getConfig().getString("pg.bungeeServer", "hub");
             plugin.getLogger().warning("[PotionGamesX] pg.gameServer is true and players are meant to leave "
-                + "the server, but BungeeCord mode is off (spigot.yml -> settings.bungeecord: true) or no "
+                + "the server, but proxy mode is off (BungeeCord/Velocity is not enabled on this server) or no "
                 + "proxy is connected. Instead of a transfer to '" + hub + "' the players are disconnected "
                 + "with the hub message.");
         }

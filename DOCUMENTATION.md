@@ -96,7 +96,7 @@ Every file documents its own keys in English - what each toggle does, which valu
 | Metric | Status |
 |--------|--------|
 | Java | 25+ required |
-| Paper | 26.3+ required |
+| Paper | 26.4.1+ required |
 | Compiler | Warning-free (`-Xlint:all`, `-Werror`) |
 | Tests | ✅ JUnit 5 unit tests (`mvn test`) |
 | JAR Size | ~0.30 MB (dependencies are downloaded by the server) |
@@ -105,7 +105,7 @@ Every file documents its own keys in English - what each toggle does, which valu
 
 - **Java 25+**
 - **Maven 3.8+**
-- **Paper 26.3+**
+- **Paper 26.4.1+**
 - **VaultAPI 1.7.1** (optional, for economy)
 - **Multiverse-Core** (soft dependency)
 
