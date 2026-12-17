@@ -41,6 +41,7 @@ public class ConfigurationManager implements IConfigurationManager {
     private boolean compassOnSpawn = false;
     private boolean changeGamerules = true;
     private boolean singleLobby = false;
+    private boolean autoUpdate = false;
 
     private String host = "localhost";
     private String port = "3306";
@@ -72,6 +73,10 @@ public class ConfigurationManager implements IConfigurationManager {
         }
         if (!config.contains("pg.singleLobby") && !config.contains("pg.lobbySystem")) {
             config.set("pg.singleLobby", false);
+            changed = true;
+        }
+        if (!config.contains("pg.autoUpdate")) {
+            config.set("pg.autoUpdate", false);
             changed = true;
         }
         if (changed) {
@@ -129,6 +134,7 @@ public class ConfigurationManager implements IConfigurationManager {
         kickOnRoundEnd = config.getBoolean("pg.kickOnRoundEnd", false);
         kickOnLeave = config.getBoolean("pg.kickOnLeave", false);
         singleLobby = config.getBoolean("pg.singleLobby", false);
+        autoUpdate = config.getBoolean("pg.autoUpdate", false);
 
         host = config.getString("pg.mysql.host", "localhost");
         port = String.valueOf(config.get("pg.mysql.port", 3306));
@@ -273,6 +279,9 @@ public class ConfigurationManager implements IConfigurationManager {
 
     @Override
     public boolean isSingleLobby() { return singleLobby; }
+
+    @Override
+    public boolean isAutoUpdate() { return autoUpdate; }
 
     @Override
     public void setGameServer(boolean gameServer) { this.gameServer = gameServer; }
