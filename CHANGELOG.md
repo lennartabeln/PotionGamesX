@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+Nothing yet - new entries belong here and are moved into a version section on release.
+
+## [1.0.1] - 2026-12-17
+
 ### Changed
 
 - Paper API updated to **26.4.1** (`[26.4.1.build,)`, `api-version: 26.4.1`). `Server.Spigot#getConfig()` was removed in 26.4.1; the BungeeCord proxy check now uses `Server#getServerConfig().isProxyEnabled()` (true for Velocity or BungeeCord), so the deprecation suppression in `BungeeConnector` is gone
