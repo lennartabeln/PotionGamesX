@@ -34,6 +34,7 @@ Javac warnings fail the build (`failOnWarning` with `-Xlint:all`), so a green bu
 - ✅ Spectator mode for eliminated players and late joiners (`spectateRunningRound`)
 - ✅ Player statistics (SQLite/MySQL)
 - ✅ Top 3 player display wall
+- ✅ Built-in update check with clickable download link, `/pg version download` and optional auto-download into `plugins/update`
 
 ### Modern Architecture
 - ✅ Class-based OOP (no monolithic patterns)
@@ -56,7 +57,7 @@ Javac warnings fail the build (`failOnWarning` with `-Xlint:all`), so a green bu
 - `/pg build` - Toggle build mode in the lobby you stand in
 - `/pg sign <lobby>` - Turn the sign you look at into a join sign
 - `/pg setcountdown <seconds>` - Change the countdown (console: the global default)
-- `/pg version` - Show the plugin and the latest release version
+- `/pg version [download]` - Show the plugin and the latest release version; `download` fetches the release into `plugins/update`
 
 The complete command and permission table lives in [README.md](README.md).
 
@@ -90,6 +91,16 @@ All config files in `plugins/PotionGamesX/`:
 | **messages.yml** | Localized text messages |
 
 Every file documents its own keys in English - what each toggle does, which values are allowed and how to add an entry. An existing installation keeps its own values and comments; the shipped files are the reference.
+
+## 🔄 Updates
+
+On start (and on `/pg version`) the plugin asks the GitHub releases of the project for a newer build and follows the channel of the installed build: a dev build also sees the next stable release, a stable build only sees newer stable releases.
+
+- **`/pg version`** - shows the version, the check result and a clickable direct link to the release asset.
+- **`/pg version download`** - downloads the release into `plugins/update`.
+- **`pg.autoUpdate: true`** - does the same automatically on start (default `false`).
+
+A running plugin jar is never replaced: the download is written under the **same file name as the loaded plugin jar** into `plugins/update`, which Paper installs on the next server start. Every download is verified against the SHA-256 digest GitHub reports for the release asset before anything is written.
 
 ## 📊 Build Status
 
