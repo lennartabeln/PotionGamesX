@@ -13,12 +13,16 @@ Nothing yet - new entries belong here and are moved into a version section on re
 
 ### Added
 
-- Update notice includes a clickable direct download link to the release asset; admins with `pg.version` (or the legacy `pg.update`) get the same notice - link plus the `/pg version download` hint - when they join
+- Update notice includes a clickable direct download link to the release asset; admins with `pg.version` get the same notice - link plus the `/pg version download` hint - when they join
 - `/pg version download` downloads the new release into `plugins/update`; `pg.autoUpdate: true` does the same automatically on start. The download is verified against the SHA-256 digest GitHub reports for the asset and stored under the file name of the running plugin jar, so Paper replaces the jar on the next restart (a running plugin jar is never overwritten)
 
 ### Changed
 
-- The update check reuses its last successful result for 10 minutes, so joins (`pg.version` / `pg.update`) and `/pg version` do not send a GitHub request every time
+- The update check reuses its last successful result for 10 minutes, so joins (`pg.version`) and `/pg version` do not send a GitHub request every time
+
+### Removed
+
+- The legacy `pg.update` permission node; `/pg version` and the join update notice use `pg.version` only
 
 ## [1.0.1] - 2026-12-17
 

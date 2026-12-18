@@ -153,7 +153,7 @@ Important switches in [FONT=Courier New]config.yml[/FONT]:
 [*][FONT=Courier New]activeKits[/FONT] / [FONT=Courier New]activePotions[/FONT] - how many entries of kits.yml and shop.yml are in use
 [*][FONT=Courier New]autoUpdate[/FONT] - download a newer release into [FONT=Courier New]plugins/update[/FONT] on start (installed on the next restart)
 [/LIST]
-Every command uses the permission listed in [FONT=Courier New]/pg help[/FONT]; creating a join sign by hand (first line [FONT=Courier New]PG[/FONT] or [FONT=Courier New]PotionGamesX[/FONT]) additionally needs [FONT=Courier New]pg.sign[/FONT], and [FONT=Courier New]pg.admin[/FONT] grants all administrative nodes at once. [FONT=Courier New]pg.update[/FONT] is still accepted as the legacy node for [FONT=Courier New]/pg version[/FONT] and the join update notice.
+Every command uses the permission listed in [FONT=Courier New]/pg help[/FONT]; creating a join sign by hand (first line [FONT=Courier New]PG[/FONT] or [FONT=Courier New]PotionGamesX[/FONT]) additionally needs [FONT=Courier New]pg.sign[/FONT], and [FONT=Courier New]pg.admin[/FONT] grants all administrative nodes at once. [FONT=Courier New]pg.version[/FONT] also controls the update notice on join.
 
 With [FONT=Courier New]singleLobby: true[/FONT] the setup commands also accept their legacy short form without a lobby number ([FONT=Courier New]/pg addarena <arena>[/FONT], [FONT=Courier New]/pg addspawn <arena>[/FONT], [FONT=Courier New]/pg sign[/FONT]) and always target lobby 1.
 
@@ -163,10 +163,11 @@ Every key is documented inside the files: what the toggle does, which values are
 The built-in update check asks the GitHub releases of the project for a newer build and shows a direct download link.
 [LIST]
 [*][FONT=Courier New]/pg version[/FONT] - shows the version, the check result and a clickable link to the release
+[*]Players with [FONT=Courier New]pg.version[/FONT] are notified on join with the same clickable link and the download hint
 [*][FONT=Courier New]/pg version download[/FONT] - downloads the release into [FONT=Courier New]plugins/update[/FONT]
 [*][FONT=Courier New]autoUpdate: true[/FONT] - downloads a newer release automatically on start
 [/LIST]
-The jar is never replaced while the server runs: the download is written under the same file name as the loaded plugin jar into [FONT=Courier New]plugins/update[/FONT], which Paper installs on the next start. Every download is verified against the SHA-256 digest GitHub reports for the release asset.
+The jar is never replaced while the server runs: the download is written under the same file name as the loaded plugin jar into [FONT=Courier New]plugins/update[/FONT], which Paper installs on the next start. Every download is verified against the SHA-256 digest GitHub reports for the release asset. The last successful lookup is reused for 10 minutes, so joins and [FONT=Courier New]/pg version[/FONT] do not query GitHub every time.
 
 [SIZE=5][B][COLOR=#FFAA00]Upgrading from PotionGames 7.x[/COLOR][/B][/SIZE]
 Copy your old [FONT=Courier New]arenadata.yml[/FONT] and [FONT=Courier New]config.yml[/FONT] into [FONT=Courier New]plugins/PotionGamesX/[/FONT] and start the server. Lobbies, arenas, spawns and settings are migrated automatically, nothing that already exists is overwritten. A legacy single-lobby setup ([FONT=Courier New]pg.Lobby.coords[/FONT] / [FONT=Courier New]pg.Lobby.sign[/FONT] in [FONT=Courier New]config.yml[/FONT]) becomes lobby 1, and [FONT=Courier New]pg.lobbySystem: false[/FONT] turns on [FONT=Courier New]singleLobby[/FONT]. Delete [FONT=Courier New]arenadata.yml[/FONT] afterwards so deleted arenas do not come back.
