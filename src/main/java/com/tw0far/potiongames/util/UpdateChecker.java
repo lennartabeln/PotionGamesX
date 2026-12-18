@@ -9,7 +9,9 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
+import java.util.Map;
 import java.util.Scanner;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.logging.Level;
 
@@ -33,6 +35,18 @@ public record UpdateChecker(JavaPlugin plugin, String repository) {
     private static final String DRAFT_KEY = "\"draft\"";
     private static final String ASSET_URL_KEY = "\"browser_download_url\"";
     private static final String ASSET_DIGEST_KEY = "\"digest\"";
+
+    /**
+     * How long a successful lookup is reused. Joins (pg.version / pg.update) and
+     * /pg version calls then do not send a GitHub request every time, which keeps
+     * the plugin far away from GitHub's unauthenticated rate limit.
+     */
+    static final long CACHE_MILLIS = 10 * 60 * 1000L;
+
+    private record CachedRelease(Release release, long fetchedAt) {
+    }
+
+    private static final Map<String, CachedRelease> CACHE = new ConcurrentHashMap<>();
 
     /**
      * One published release with the jar asset the updater can download.
@@ -62,6 +76,16 @@ public record UpdateChecker(JavaPlugin plugin, String repository) {
      * null when the lookup fails.
      */
     public void getRelease(final Consumer<Release> consumer) {
+        // A development build watches both channels, so it hears about the next dev
+        // build and about the stable release that ends the line. A stable install only
+        // watches stable releases and is never pointed at a dev build.
+        boolean includePreReleases = PluginVersion.isPreRelease(
+            plugin.getPluginMeta().getVersion());
+        Release cached = cachedRelease(repository, includePreReleases, System.currentTimeMillis());
+        if (cached != null) {
+            Bukkit.getAsyncScheduler().runNow(plugin, scheduledTask -> consumer.accept(cached));
+            return;
+        }
         String url = "https://api.github.com/repos/" + repository + "/releases?per_page=50";
         Bukkit.getAsyncScheduler().runNow(plugin, scheduledTask -> {
             try {
@@ -79,17 +103,39 @@ public record UpdateChecker(JavaPlugin plugin, String repository) {
                      Scanner scanner = new Scanner(inputStream, StandardCharsets.UTF_8)) {
                     body = scanner.useDelimiter("\\A").hasNext() ? scanner.next() : "";
                 }
-                // A development build watches both channels, so it hears about the next dev
-                // build and about the stable release that ends the line. A stable install only
-                // watches stable releases and is never pointed at a dev build.
-                boolean includePreReleases = PluginVersion.isPreRelease(
-                    plugin.getPluginMeta().getVersion());
-                consumer.accept(newestReleaseIn(body, includePreReleases));
+                Release release = newestReleaseIn(body, includePreReleases);
+                cacheRelease(repository, includePreReleases, release, System.currentTimeMillis());
+                consumer.accept(release);
             } catch (IOException | URISyntaxException e) {
                 plugin.getLogger().log(Level.INFO, "Cannot look for updates: " + e.getMessage());
                 consumer.accept(null);
             }
         });
+    }
+
+    /** Cached release for a channel, or {@code null} when missing or older than the TTL. */
+    static Release cachedRelease(String repository, boolean includePreReleases, long nowMillis) {
+        CachedRelease cached = CACHE.get(cacheKey(repository, includePreReleases));
+        if (cached == null || nowMillis - cached.fetchedAt() > CACHE_MILLIS) {
+            return null;
+        }
+        return cached.release();
+    }
+
+    /** Stores a successful lookup; {@code null} (failed lookup) is never cached. */
+    static void cacheRelease(String repository, boolean includePreReleases, Release release, long nowMillis) {
+        if (release == null) {
+            return;
+        }
+        CACHE.put(cacheKey(repository, includePreReleases), new CachedRelease(release, nowMillis));
+    }
+
+    static void clearCache() {
+        CACHE.clear();
+    }
+
+    private static String cacheKey(String repository, boolean includePreReleases) {
+        return repository + '|' + includePreReleases;
     }
 
     /**

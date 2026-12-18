@@ -209,8 +209,10 @@ Notable global toggles (`config.yml`):
 The built-in update check asks the GitHub releases of the project for a newer build and follows the channel of the installed build: a dev build also sees the next stable release, a stable build only sees newer stable releases. The notice contains a clickable direct download link.
 
 - `/pg version` shows the version, the check result and the download link (`pg.version`).
+- Players with `pg.version` (or the legacy `pg.update`) are notified on join with the same clickable link and the download hint.
 - `/pg version download` downloads the release into `plugins/update`.
 - `pg.autoUpdate: true` does the same automatically on start.
+- The last successful lookup is reused for 10 minutes, so joins and `/pg version` do not query GitHub every time.
 - The jar cannot be replaced while the server is running: the download is written under the **same file name as the loaded plugin jar** into `plugins/update`, which Paper (like every Bukkit server) installs on the next start. The file is verified against the SHA-256 digest GitHub reports for the release asset before anything is written.
 
 ## Development

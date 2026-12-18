@@ -31,12 +31,7 @@ public class PlayerEventListener implements Listener {
             plugin.getDatabaseManager().createPlayer(p.getUniqueId().toString()));
         // Legacy gated the update notice with pg.update; keep accepting it.
         if (p.hasPermission("pg.version") || p.hasPermission("pg.update")) {
-            new UpdateChecker(plugin).getVersion(version -> {
-                String current = plugin.getPluginMeta().getVersion();
-                if (version != null && PluginVersion.isNewer(version, current)) {
-                    p.sendMessage(Messages.UpdateAvailable(current, version));
-                }
-            });
+            notifyUpdate(p);
         }
 
         // Auto-join first lobby if configured
@@ -48,6 +43,31 @@ public class PlayerEventListener implements Listener {
         if (plugin.getConfigManager().isGameServer() && plugin.getGame().isInLobby(p)) {
             e.joinMessage(null);
         }
+    }
+
+    /**
+     * Tells an admin with {@code pg.version} (or the legacy {@code pg.update}) that
+     * a newer release exists: the version line, the clickable direct download link
+     * and the hint to {@code /pg version download}. The result is cached by
+     * {@link UpdateChecker} for a few minutes, so joins do not query GitHub each time.
+     */
+    private void notifyUpdate(Player p) {
+        new UpdateChecker(plugin).getRelease(release -> {
+            if (release == null) {
+                return;
+            }
+            String current = plugin.getPluginMeta().getVersion();
+            if (!PluginVersion.isNewer(release.tag(), current)) {
+                return;
+            }
+            p.getScheduler().run(plugin, task -> {
+                p.sendMessage(Messages.UpdateAvailable(current, release.tag()));
+                if (release.downloadUrl() != null) {
+                    p.sendMessage(Messages.UpdateLink(release.downloadUrl()));
+                    p.sendMessage(Messages.UpdateDownloadHint());
+                }
+            }, null);
+        });
     }
 
     @EventHandler

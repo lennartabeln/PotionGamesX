@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 /** The release list is parsed with a linear scan, no backtracking regex. */
 class UpdateCheckerTest {
@@ -169,5 +170,32 @@ class UpdateCheckerTest {
     @Test
     void noReleaseAtAllIsNull() {
         assertNull(UpdateChecker.newestReleaseIn("[]", true));
+    }
+
+    @Test
+    void cachedReleaseIsReusedUntilItExpires() {
+        UpdateChecker.clearCache();
+        String repo = "example/repo";
+        UpdateChecker.Release release =
+            new UpdateChecker.Release("1.0.2", "https://example.invalid/PotionGamesX-1.0.2.jar", "ab".repeat(32));
+
+        assertNull(UpdateChecker.cachedRelease(repo, false, 1_000L));
+        UpdateChecker.cacheRelease(repo, false, release, 1_000L);
+
+        assertSame(release, UpdateChecker.cachedRelease(repo, false, 1_000L + 5 * 60_000L));
+        assertNull(UpdateChecker.cachedRelease(repo, false, 1_000L + UpdateChecker.CACHE_MILLIS + 1));
+        // the development channel has its own entry
+        assertNull(UpdateChecker.cachedRelease(repo, true, 2_000L));
+        UpdateChecker.clearCache();
+    }
+
+    @Test
+    void failedLookupIsNotCached() {
+        UpdateChecker.clearCache();
+        String repo = "example/other";
+        UpdateChecker.cacheRelease(repo, false, null, 1_000L);
+
+        assertNull(UpdateChecker.cachedRelease(repo, false, 1_000L));
+        UpdateChecker.clearCache();
     }
 }
