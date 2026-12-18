@@ -29,8 +29,8 @@ public class PlayerEventListener implements Listener {
         // DB write runs off the join thread
         org.bukkit.Bukkit.getAsyncScheduler().runNow(plugin, task ->
             plugin.getDatabaseManager().createPlayer(p.getUniqueId().toString()));
-        // Legacy gated the update notice with pg.update; keep accepting it.
-        if (p.hasPermission("pg.version") || p.hasPermission("pg.update")) {
+        // The update notice is gated by pg.version only (the legacy pg.update node is gone).
+        if (p.hasPermission("pg.version")) {
             notifyUpdate(p);
         }
 
@@ -46,10 +46,10 @@ public class PlayerEventListener implements Listener {
     }
 
     /**
-     * Tells an admin with {@code pg.version} (or the legacy {@code pg.update}) that
-     * a newer release exists: the version line, the clickable direct download link
-     * and the hint to {@code /pg version download}. The result is cached by
-     * {@link UpdateChecker} for a few minutes, so joins do not query GitHub each time.
+     * Tells an admin with {@code pg.version} that a newer release exists: the
+     * version line, the clickable direct download link and the hint to
+     * {@code /pg version download}. The result is cached by {@link UpdateChecker}
+     * for a few minutes, so joins do not query GitHub each time.
      */
     private void notifyUpdate(Player p) {
         new UpdateChecker(plugin).getRelease(release -> {

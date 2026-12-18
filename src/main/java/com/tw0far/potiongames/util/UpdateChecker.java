@@ -37,7 +37,7 @@ public record UpdateChecker(JavaPlugin plugin, String repository) {
     private static final String ASSET_DIGEST_KEY = "\"digest\"";
 
     /**
-     * How long a successful lookup is reused. Joins (pg.version / pg.update) and
+     * How long a successful lookup is reused. Joins with pg.version and
      * /pg version calls then do not send a GitHub request every time, which keeps
      * the plugin far away from GitHub's unauthenticated rate limit.
      */

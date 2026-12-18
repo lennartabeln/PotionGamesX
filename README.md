@@ -104,7 +104,7 @@ Alternative to the `/pg setup` wizard — individual commands for manual setup:
 | `/pg headp1\|p2\|p3` | Set stats wall head | `pg.setup` |
 | `/pg signp1\|p2\|p3` | Set stats wall sign | `pg.setup` |
 
-**Permissions:** every command needs the node listed above. Writing a `[PG]` sign by hand additionally needs `pg.sign` (players without it are told they may not use it), and `pg.admin` grants all administrative nodes at once. `pg.update` is still accepted as the legacy node for `/pg version` and the join update notice.
+**Permissions:** every command needs the node listed above; `pg.version` also controls the update notice on join. Writing a `[PG]` sign by hand additionally needs `pg.sign` (players without it are told they may not use it), and `pg.admin` grants all administrative nodes at once.
 
 With `pg.singleLobby: true` the setup commands also accept their legacy short form without a lobby number (`/pg addarena <arena>`, `/pg addspawn <arena>`, `/pg sign`) and always target lobby 1.
 
@@ -209,7 +209,7 @@ Notable global toggles (`config.yml`):
 The built-in update check asks the GitHub releases of the project for a newer build and follows the channel of the installed build: a dev build also sees the next stable release, a stable build only sees newer stable releases. The notice contains a clickable direct download link.
 
 - `/pg version` shows the version, the check result and the download link (`pg.version`).
-- Players with `pg.version` (or the legacy `pg.update`) are notified on join with the same clickable link and the download hint.
+- Players with `pg.version` are notified on join with the same clickable link and the download hint.
 - `/pg version download` downloads the release into `plugins/update`.
 - `pg.autoUpdate: true` does the same automatically on start.
 - The last successful lookup is reused for 10 minutes, so joins and `/pg version` do not query GitHub every time.

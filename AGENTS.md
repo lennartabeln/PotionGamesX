@@ -11,6 +11,7 @@
 ## Important Rules
 - NEVER commit changes unless explicitly asked. Stage with `git add` and wait for user confirmation before committing.
 - The compile fails on javac warnings (`maven-compiler-plugin` `failOnWarning` = `-Werror` with `-Xlint:all`). Fix warnings instead of suppressing them; a justified `@SuppressWarnings` needs a comment.
+- Whenever `README.md` changes (commands, config keys, features, version requirements), update `docs/store/spigot-description.txt` (the BBCode store description for SpigotMC/BuiltByBit) in the same change and tell the user to paste it again — README-only changes leave the store page stale.
 
 ## Repo-Specific Quirks
 - Plugin configuration in `src/main/resources/plugin.yml` requires `mvn package` to generate JAR
