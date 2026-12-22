@@ -3,7 +3,7 @@
 > A Minecraft minigames plugin for Paper servers!
 
 [![CI Build](https://github.com/lennartabeln/PotionGamesX/actions/workflows/ci.yml/badge.svg)](https://github.com/lennartabeln/PotionGamesX/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/lennartabeln/PotionGamesX/actions/workflows/codeql.yml/badge.svg)](https://github.com/lennartabeln/PotionGamesX/actions/workflows/github-code-scanning/codeql)
+[![CodeQL](https://github.com/lennartabeln/PotionGamesX/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/lennartabeln/PotionGamesX/actions/workflows/github-code-scanning/codeql)
 [![Release](https://img.shields.io/github/v/release/lennartabeln/PotionGamesX)](https://github.com/lennartabeln/PotionGamesX/releases/latest)
 
 PotionGamesX is a minigames plugin that works like SurvivalGames but with potions and effects!
